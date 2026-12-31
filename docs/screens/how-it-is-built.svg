@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 796" width="600" height="796" role="img" aria-labelledby="hib-t hib-d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" text-anchor="middle">
+  <title id="hib-t">How Angry Terds is built</title>
+  <desc id="hib-d">A GitHub repository holds site/ and files.json. The Cloudflare Worker behind terds.ruv.io serves one pinned commit of it and checks every file by SHA-256; it keeps files by hash in KV and the Daily board in D1, and a service worker keeps one store per build so the game plays with no connection. The site and the Claude artifact show the same page: boot.js loads app.js, which drives the three.js renderer and the session and rules, and those run on core.wasm, the deterministic Rust core.</desc>
+
+  <!-- The figure brings its own ground, so it reads the same on a light page and on a dark one. No style sheet, no
+       markers, no outside files: only shapes and text, which every viewer of an SVG picture draws. -->
+  <rect width="600" height="796" rx="20" fill="#2f1233"/>
+
+  <!-- Where the files come from -->
+  <rect x="96" y="28" width="240" height="62" rx="12" fill="#fff4dc"/>
+  <text x="216" y="54" font-size="15" font-weight="700" fill="#2f1233">GitHub repository</text>
+  <text x="216" y="74" font-size="12.5" fill="#4a2a52">site/ and files.json</text>
+
+  <rect x="428" y="28" width="148" height="62" rx="12" fill="#ffd0a8"/>
+  <text x="502" y="54" font-size="15" font-weight="700" fill="#2f1233">Claude artifact</text>
+  <text x="502" y="74" font-size="12.5" fill="#4a2a52">with Ask Claude</text>
+
+  <!-- The site -->
+  <rect x="24" y="124" width="384" height="292" rx="14" fill="#3b1941" stroke="#8a5a96" stroke-width="1.5"/>
+  <text x="40" y="145" font-size="13" font-weight="700" fill="#7fe6e2" text-anchor="start">terds.ruv.io</text>
+
+  <rect x="40" y="158" width="352" height="78" rx="12" fill="#bdf0ee"/>
+  <text x="216" y="184" font-size="15" font-weight="700" fill="#2f1233">Cloudflare Worker</text>
+  <text x="216" y="204" font-size="12.5" fill="#4a2a52">serves one pinned commit,</text>
+  <text x="216" y="221" font-size="12.5" fill="#4a2a52">checks every file by SHA-256</text>
+
+  <rect x="40" y="264" width="160" height="56" rx="12" fill="#bdf0ee"/>
+  <text x="120" y="288" font-size="15" font-weight="700" fill="#2f1233">KV</text>
+  <text x="120" y="306" font-size="12.5" fill="#4a2a52">files by hash</text>
+
+  <rect x="232" y="264" width="160" height="56" rx="12" fill="#bdf0ee"/>
+  <text x="312" y="288" font-size="15" font-weight="700" fill="#2f1233">D1: Daily board</text>
+  <text x="312" y="306" font-size="12.5" fill="#4a2a52">a row is a replay code</text>
+
+  <rect x="40" y="346" width="352" height="58" rx="12" fill="#bdf0ee"/>
+  <text x="216" y="370" font-size="15" font-weight="700" fill="#2f1233">Service worker</text>
+  <text x="216" y="390" font-size="12.5" fill="#4a2a52">one store per build, plays with no connection</text>
+
+  <!-- The page -->
+  <rect x="24" y="462" width="552" height="310" rx="14" fill="#3b1941" stroke="#8a5a96" stroke-width="1.5"/>
+  <text x="40" y="485" font-size="13" font-weight="700" fill="#ffd45c" text-anchor="start">The page: the same files in every home</text>
+
+  <rect x="40" y="500" width="244" height="62" rx="12" fill="#fff4dc"/>
+  <text x="162" y="526" font-size="15" font-weight="700" fill="#2f1233">boot.js</text>
+  <text x="162" y="546" font-size="12.5" fill="#4a2a52">loading screen, files in groups</text>
+
+  <rect x="316" y="500" width="244" height="62" rx="12" fill="#fff4dc"/>
+  <text x="438" y="526" font-size="15" font-weight="700" fill="#2f1233">app.js</text>
+  <text x="438" y="546" font-size="12.5" fill="#4a2a52">game, UI, input, audio</text>
+
+  <rect x="40" y="596" width="244" height="62" rx="12" fill="#fff4dc"/>
+  <text x="162" y="622" font-size="15" font-weight="700" fill="#2f1233">session and rules</text>
+  <text x="162" y="642" font-size="12.5" fill="#4a2a52">a game is its throws</text>
+
+  <rect x="316" y="596" width="244" height="62" rx="12" fill="#fff4dc"/>
+  <text x="438" y="622" font-size="15" font-weight="700" fill="#2f1233">three.js WebGPURenderer</text>
+  <text x="438" y="642" font-size="12.5" fill="#4a2a52">WebGPU, or WebGL2</text>
+
+  <rect x="40" y="692" width="244" height="62" rx="12" fill="#ffd45c"/>
+  <text x="162" y="718" font-size="15" font-weight="700" fill="#2f1233">core.wasm</text>
+  <text x="162" y="738" font-size="12.5" fill="#4a2a52">Rust + rapier2d, deterministic</text>
+
+  <g font-size="12.5" fill="#f6e7c8" text-anchor="start">
+    <text x="316" y="712">Replays, shared levels, Daily board</text>
+    <text x="316" y="729">rows and the level tests all play</text>
+    <text x="316" y="746">their throws on this one core.</text>
+  </g>
+
+  <!-- Arrows: a line and a head drawn as a shape -->
+  <g stroke="#f6e7c8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M216 90V149"/>
+    <path d="M502 90V453"/>
+    <path d="M120 236V255"/>
+    <path d="M312 236V255"/>
+    <path d="M216 236V337"/>
+    <path d="M216 404V453"/>
+    <path d="M284 531H307"/>
+    <path d="M470 562V587"/>
+    <path d="M400 562V579H162V587"/>
+    <path d="M162 658V683"/>
+  </g>
+  <g fill="#f6e7c8">
+    <path d="M210 149h12l-6 9z"/>
+    <path d="M496 453h12l-6 9z"/>
+    <path d="M114 255h12l-6 9z"/>
+    <path d="M306 255h12l-6 9z"/>
+    <path d="M210 337h12l-6 9z"/>
+    <path d="M210 453h12l-6 9z"/>
+    <path d="M307 525v12l9 -6z"/>
+    <path d="M464 587h12l-6 9z"/>
+    <path d="M156 587h12l-6 9z"/>
+    <path d="M156 683h12l-6 9z"/>
+  </g>
+</svg>

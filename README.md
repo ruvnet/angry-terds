@@ -86,23 +86,9 @@ It plays sideways too. All of these are captures from the project's own test run
 
 ## How it is built
 
-```mermaid
-flowchart LR
-  subgraph page["The page (the same files in every home)"]
-    boot["boot.js<br>loading screen, files in groups"] --> app["app.js<br>game, UI, input, audio"]
-    app --> session["session and rules<br>a game is its throws"]
-    session --> core[("core.wasm<br>Rust + rapier2d,<br>deterministic")]
-    app --> draw["three.js WebGPURenderer<br>WebGPU, or WebGL2"]
-  end
-  repo[("GitHub<br>site/ and files.json")] --> worker
-  subgraph site["terds.ruv.io"]
-    worker["Cloudflare Worker<br>one pinned commit,<br>every file checked by SHA-256"] --> kv[("KV<br>files by hash")]
-    worker --> board[("D1<br>Daily board:<br>a row is a replay code")]
-    worker --> sw["service worker<br>one store per build,<br>plays with no connection"]
-  end
-  sw --> page
-  claude["Claude artifact<br>with Ask Claude"] --> page
-```
+<p align="center">
+  <img src="docs/screens/how-it-is-built.svg" width="560" alt="A GitHub repository feeds the Cloudflare Worker behind terds.ruv.io, which keeps files in KV and the Daily board in D1 and hands out a service worker. The site and the Claude artifact show the same page: boot.js loads app.js, which drives the three.js renderer and the session and rules, and those run on core.wasm.">
+</p>
 
 - **One simulation, everywhere.** The Rust core is the only thing that decides what happens. A replay, a shared level's
   proof, a Daily board row and the level gate in the tests are all "play these throws on that core and see".
