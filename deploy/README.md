@@ -4,6 +4,14 @@ The site is the folder `angry-terds/site/` of github.com/ruvnet/ARTiifacts at on
 Worker `angry-terds` (`worker.js`). See ADR-030 for why. The same Worker answers `/api/daily`, the Daily board
 (`daily.js`, ADR-032), from a D1 database.
 
+The game's own repository is github.com/ruvnet/angry-terds, which holds this tree at its root. The site has been
+served from the copy in ruvnet/ARTiifacts since its first release, and the commits in the release table below are
+commits of that repository. The two `site/` folders are the same release, byte for byte: the same `files.json`.
+Serving from ruvnet/angry-terds instead would take three settings (`REPO` `ruvnet/angry-terds`, `SITE_PATH` `site`,
+`SITE_SHA` a commit there whose `site/files.json` has the pinned SHA-256); the Worker would fetch nothing it already
+holds in KV. That has not been done or tried: where this file says "from the folder `angry-terds/`", it means the
+root of that repository.
+
 ## What is where
 
 | Thing | Value |

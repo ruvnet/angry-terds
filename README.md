@@ -11,6 +11,14 @@ Stormwater Bay, each ending with a Toilet King who fights back. Every level has 
 solver-checked stages; an Endless mode and a Daily stage draw on 360 more, and the Workshop lets players build levels
 and trade them as short codes.
 
+<p align="center">
+  <img src="docs/screens/play.gif" width="270" alt="The first level, played: two throws with the pull band, the toilets go down, three stars">
+</p>
+
+The first level, filmed from the game itself with real pointer input (`node tools/film.mjs`).
+
+## What is in it
+
 - Deterministic simulation core in Rust (rapier2d) compiled to WebAssembly behind a zero-import C ABI.
 - three.js r187 `WebGPURenderer`: WebGPU when the device has it, WebGL2 otherwise.
 - Sprite art cut from six reference paintings (ADR-013). The paintings are not in this repository; the cut sprites are,
@@ -35,16 +43,112 @@ and trade them as short codes.
   opinion and writes Royal Decrees. The physics decides what is fair: every answer is checked by playing it.
 - Stormwater Bay (ADR-028): gusts, long-range stages up to 13 m wide, rain and soft lightning. A throw can be called off.
 - The title fits any frame, down to a 240 x 160 thumbnail (ADR-029).
-- A site of its own (ADR-030): `deploy/worker.js` serves `site/` from one pinned commit of this repository, checking
-  every file against its SHA-256.
+- A site of its own (ADR-030): `deploy/worker.js` serves `site/` from one pinned commit of a GitHub repository, checking
+  every file against its SHA-256 (see [Where it runs](#where-it-runs)).
 - Offline play on the site (ADR-031): a service worker keeps the whole game, one store per build, nothing unchecked.
+
+## Screenshots
+
+<p>
+  <img src="docs/screens/aim.jpg" width="24%" alt="Aiming: the pull band and the dotted arc">
+  <img src="docs/screens/flush.jpg" width="24%" alt="A set comes down and the toilets are flushed">
+  <img src="docs/screens/win.jpg" width="24%" alt="The result sheet with three stars">
+  <img src="docs/screens/map.jpg" width="24%" alt="The map of the first world">
+</p>
+
+Pull back and let go; what is hit breaks and falls; up to three stars a stage; 50 levels on five maps, each with a
+Remix and a Twist.
+
+<p>
+  <img src="docs/screens/porcelain-peak.jpg" width="24%" alt="Porcelain Peak, the snow world">
+  <img src="docs/screens/king.jpg" width="24%" alt="A Toilet King in Sludge Fair takes a hit">
+  <img src="docs/screens/mount-flushmore.jpg" width="24%" alt="Mount Flushmore, the volcano world">
+  <img src="docs/screens/stormwater-bay.jpg" width="24%" alt="Stormwater Bay, with wind and rain">
+</p>
+
+Porcelain Peak, a Toilet King in Sludge Fair, Mount Flushmore and Stormwater Bay.
+
+<p>
+  <img src="docs/screens/workshop.jpg" width="24%" alt="The Workshop: building a level from pieces">
+  <img src="docs/screens/codes.jpg" width="24%" alt="A level as a short code to pass on">
+  <img src="docs/screens/daily.jpg" width="24%" alt="The Daily stage, with its twist of the day">
+  <img src="docs/screens/daily-board.png" width="24%" alt="The public Daily board">
+</p>
+
+The Workshop, a level as a code, the Daily stage and its public board.
+
+<p>
+  <img src="docs/screens/sludge-fair-wide.jpg" width="49%" alt="Sideways: the Big Wheel in Sludge Fair">
+  <img src="docs/screens/king-wide.jpg" width="49%" alt="Sideways: the first Toilet King swats a terd away">
+</p>
+
+It plays sideways too. All of these are captures from the project's own test runs (`tests/visual`), not mock-ups.
+
+## How it is built
+
+```mermaid
+flowchart LR
+  subgraph page["The page (the same files in every home)"]
+    boot["boot.js<br>loading screen, files in groups"] --> app["app.js<br>game, UI, input, audio"]
+    app --> session["session and rules<br>a game is its throws"]
+    session --> core[("core.wasm<br>Rust + rapier2d,<br>deterministic")]
+    app --> draw["three.js WebGPURenderer<br>WebGPU, or WebGL2"]
+  end
+  repo[("GitHub<br>site/ and files.json")] --> worker
+  subgraph site["terds.ruv.io"]
+    worker["Cloudflare Worker<br>one pinned commit,<br>every file checked by SHA-256"] --> kv[("KV<br>files by hash")]
+    worker --> board[("D1<br>Daily board:<br>a row is a replay code")]
+    worker --> sw["service worker<br>one store per build,<br>plays with no connection"]
+  end
+  sw --> page
+  claude["Claude artifact<br>with Ask Claude"] --> page
+```
+
+- **One simulation, everywhere.** The Rust core is the only thing that decides what happens. A replay, a shared level's
+  proof, a Daily board row and the level gate in the tests are all "play these throws on that core and see".
+- **Nothing is trusted that can be checked.** The Worker checks each file against the release's list, the service
+  worker stores a file only if its bytes are the ones the list names, a pasted code is replayed before it counts, and
+  the page and its script refuse to run if they come from two releases.
+- **Test first, in a real browser.** `tests/unit` runs the core, the rules, the Worker and the board's server under
+  `node:test`; `tests/visual` drives the built page in headless Chrome with a stepped clock and real pointer input,
+  on WebGL2 and WebGPU, upright and sideways.
+
+## Where it runs
+
+| Home | What it is |
+|---|---|
+| [terds.ruv.io](https://terds.ruv.io/) | The site: offline play, Home Screen install, the public Daily board. Release 6, build `ed3691ad7596`. |
+| [Claude artifact](https://claude.ai/artifact/R2KXFGfigFf89fqQXivCb5) | The same game inside Claude, where Ask Claude designs levels, coaches and writes Royal Decrees. No board there. |
+
+The Worker behind terds.ruv.io serves one pinned commit and nothing else. That commit is in
+[ruvnet/ARTiifacts](https://github.com/ruvnet/ARTiifacts/tree/angry-terds/angry-terds) (folder `angry-terds/site`),
+where the game was first published. `site/` in this repository is the same release, byte for byte: the same
+`files.json`. How a release is made, put back and checked is in [deploy/README.md](deploy/README.md).
+
+## Documents
+
+| Document | What it holds |
+|---|---|
+| [docs/adr/](docs/adr/README.md) | 34 decision records, ADR-001 to ADR-034: what was decided, why, and what was turned down |
+| [docs/CONTRACT.md](docs/CONTRACT.md) | The interfaces between the parts: the core's ABI, the session, the renderer, the shell, the site, the board |
+| [docs/GOAL_PLAN.md](docs/GOAL_PLAN.md) | The plan, and the log of every time it had to change |
+| [docs/DESIGN.md](docs/DESIGN.md), [docs/ART_BRIEF.md](docs/ART_BRIEF.md), [docs/style/STYLE.md](docs/style/STYLE.md) | The first design brief, the brief for the procedural 3D art set, and the art direction that shipped |
+| [docs/REVIEW-2026-12-25.md](docs/REVIEW-2026-12-25.md), [docs/REVIEW-2026-12-26.md](docs/REVIEW-2026-12-26.md) | Two independent reviews: of the second release, and of the Daily board |
+| [docs/INCIDENT-2026-12-26.md](docs/INCIDENT-2026-12-26.md) | The release that flickered on an iPhone and was withdrawn after nine minutes: what happened, why the tests missed it, what changed |
+| [artifacts/final-evidence.md](artifacts/final-evidence.md) | What was checked for the current release, with numbers, and what was not |
+| [artifacts/tdd-core.md](artifacts/tdd-core.md), [artifacts/tdd-shell.md](artifacts/tdd-shell.md) | Test-first logs: which test came before which code, and what each one caught |
+| [artifacts/levels/report.md](artifacts/levels/report.md), [artifacts/audio-report.md](artifacts/audio-report.md) | The level gate's report and the analysis of the audio mix |
+| [deploy/README.md](deploy/README.md) | The site: what is where, releasing, putting a release back, clearing a day of the board |
+| [THIRD_PARTY.md](THIRD_PARTY.md) | What is bundled or used to build, and under which license |
 
 ## Layout
 
 ```
-docs/             DESIGN.md, CONTRACT.md, GOAL_PLAN.md, REVIEW-2026-12-25.md and -26.md, adr/ADR-001..032, style/STYLE.md, screens/
+docs/             DESIGN.md, ART_BRIEF.md, CONTRACT.md, GOAL_PLAN.md, REVIEW-2026-12-25.md and -26.md, INCIDENT-2026-12-26.md,
+                  adr/ADR-001..034, style/STYLE.md, screens/ (the pictures on this page)
 crates/terd-core  Rust core: physics, damage, abilities, scoring (cargo tests in tests/)
-web/boot.js       first script of the page: downloads, progress, the loading screen
+web/fill.js       first script of the page: makes a page that an iPhone laid out short as tall as the screen, once (ADR-033)
+web/boot.js       second script of the page: downloads, progress, the loading screen
 web/src/sim       constants.js, core.js (WASM wrapper), session.js (turn rules, renderer-free)
 web/src/levels    world1..5.js (50 layouts), kit.js (their parts), variants.js (Remix, Twist), levels.js (all 150 stages),
                   custom.js (Workshop levels and their codes),
@@ -60,8 +164,8 @@ site/             the built site, as terds.ruv.io serves it (made by tools/site.
 deploy/           worker.js (the Cloudflare Worker behind terds.ruv.io), daily.js (the Daily board's server), schema.sql,
                   wrangler.jsonc, README.md (release, roll back, clearing a day of the board)
 web/assets        the sprites (WebP) and manifest.json, produced by tools/sprites
-tools             build.mjs, site.mjs, site-check.mjs and live-board.mjs (checks of the live site), build-wasm.mjs, solve.mjs,
-                  shot.mjs, gallery, sprites/ (matte, plates, build_assets)
+tools             build.mjs, site.mjs, site-check.mjs, live-look.mjs and live-board.mjs (checks of the live site), build-wasm.mjs,
+                  solve.mjs, shot.mjs, film.mjs (the film on this page), gallery, sprites/ (matte, plates, build_assets)
 tests/unit        node:test suites (core ABI, session rules, levels, audio, shell rules, sprite layout maths, controls,
                   the site's Worker and service worker, the Daily board against a real SQLite database)
 tests/visual      headless Chrome validation of the built page (stepped clock, real pointer input)
@@ -84,6 +188,8 @@ node tools/build.mjs --single             # -> build/angry-terds.html, everythin
 node tools/site.mjs                       # -> site/ from dist/: offline play, manifest, icons, files.json
 node tests/visual/offline.mjs             # the site behind its Worker: store, play with no connection, update, a damaged file
 node tools/site-check.mjs https://terds.ruv.io   # every file of the live site against site/
+node tools/live-look.mjs https://terds.ruv.io    # starts the live game in a clean browser, wins a level, posts nothing
+node tools/film.mjs                       # films the first level being played -> docs/screens/play.gif (needs ffmpeg)
 node tests/visual/frames.mjs              # the title at 20 frame sizes, from a 240 x 160 thumbnail to a desktop
 node tests/visual/fill.mjs                # an iPhone Home Screen app whose page iOS made short: filled, controls clear, stars as pictures
 node tools/load-time.mjs dist --net 4g    # first paint, PLAY ready and bytes on a throttled connection

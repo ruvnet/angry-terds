@@ -3,7 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Angry Terds: slingshot physics game. Rust/WASM core, three.js WebGPU renderer with WebGL2 fallback.",
+  "description": "Angry Terds: a fling-and-destroy physics game. Rust/WASM core (rapier2d), three.js WebGPU renderer with WebGL2 fallback, an offline site and a public Daily board.",
+  "homepage": "https://terds.ruv.io/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ruvnet/angry-terds.git"
+  },
   "scripts": {
     "build:wasm": "node tools/build-wasm.mjs",
     "build": "node tools/build.mjs",
